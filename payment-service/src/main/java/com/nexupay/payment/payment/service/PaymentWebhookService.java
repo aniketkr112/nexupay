@@ -1,6 +1,7 @@
 package com.nexupay.payment.payment.service;
 
 import com.nexupay.payment.common.exception.PaymentNotFoundException;
+import com.nexupay.payment.common.validation.WebhookUrlValidator;
 import com.nexupay.payment.payment.dto.webhook.PaymentWebhookPayload;
 import com.nexupay.payment.payment.entity.Payment;
 import com.nexupay.payment.payment.entity.PaymentWebhook;
@@ -20,6 +21,7 @@ public class PaymentWebhookService {
     private final RestClient restClient;
     private final PaymentRepository paymentRepository;
     private final PaymentWebhookRepository paymentWebhookRepository;
+    private final WebhookUrlValidator webhookUrlValidator;
 
 
     public void sendWebhook(PaymentWebhook paymentWebhook) {
@@ -36,6 +38,8 @@ public class PaymentWebhookService {
                 PaymentWebhookPayload.from(payment);
 
         try {
+            webhookUrlValidator.validate(paymentWebhook.getWebhookUrl());
+
             restClient.post()
                     .uri(paymentWebhook.getWebhookUrl())
                     .body(payload)
